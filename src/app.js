@@ -16,7 +16,11 @@ app.delete("/user", (req, res) => {
 });
 
 // .use handeles all the HTTP methods. It will respond to GET, POST, PUT, DELETE, etc.
-app.use("/ping", (req, res) => {
+app.use("/ping", (req, res, next) => {
+  console.log("Ping route accessed");
+  next();
+}, (req, res) => {
+  console.log("Second route handler");
   res.send('pong');
 });
 
