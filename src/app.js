@@ -1,18 +1,25 @@
 const express = require('express');
+
+const { adminAuth, userAuth } = require('./middleware/auth');
 const app = express();
 
-app.get("/user", (req, res) => {
-  res.send({ name: "John Doe", age: 30 });
+app.use("/admin", adminAuth);
+
+app.get("/admin/getAllUsers", (req, res) => {
+  // Handle logic to get all users here
+  res.send({ message: "All users retrieved successfully" });
 });
 
-app.post("/user", (req, res) => {
-  // Handle user creation logic here
-  res.send({ message: "User created successfully" });
+app.use("/user/login", (req, res) => {
+  // Handle user login logic here
+  res.send({ message: "User logged in successfully" });
 });
 
-app.delete("/user", (req, res) => {
-  // Handle user deletion logic here
-  res.send({ message: "User deleted successfully" });
+app.use("/user", userAuth);
+
+app.get("/user/getProfile", (req, res) => {
+  // Handle logic to get user profile here
+  res.send({ message: "User profile retrieved successfully" });
 });
 
 // .use handeles all the HTTP methods. It will respond to GET, POST, PUT, DELETE, etc.
@@ -23,6 +30,7 @@ app.use("/ping", (req, res, next) => {
   console.log("Second route handler");
   res.send('pong');
 });
+// app.use("/route", requestHandler1, requestHandler2, [requestHandler3, requestHandler4], requestHandler5) -> signature for using multiple request handlers for a single route
 
 const PORT = process.env.PORT || 7777;
 app.listen(PORT, () => {
