@@ -1,38 +1,33 @@
 const express = require('express');
+require('dotenv').config();
+const connectDB = require('./config/database');
+const User = require('./models/user');
 
-const { adminAuth, userAuth } = require('./middleware/auth');
 const app = express();
-
-app.use("/admin", adminAuth);
-
-app.get("/admin/getAllUsers", (req, res) => {
-  // Handle logic to get all users here
-  res.send({ message: "All users retrieved successfully" });
-});
-
-app.use("/user/login", (req, res) => {
-  // Handle user login logic here
-  res.send({ message: "User logged in successfully" });
-});
-
-app.use("/user", userAuth);
-
-app.get("/user/getProfile", (req, res) => {
-  // Handle logic to get user profile here
-  res.send({ message: "User profile retrieved successfully" });
-});
-
-// .use handeles all the HTTP methods. It will respond to GET, POST, PUT, DELETE, etc.
-app.use("/ping", (req, res, next) => {
-  console.log("Ping route accessed");
-  next();
-}, (req, res) => {
-  console.log("Second route handler");
-  res.send('pong');
-});
-// app.use("/route", requestHandler1, requestHandler2, [requestHandler3, requestHandler4], requestHandler5) -> signature for using multiple request handlers for a single route
-
 const PORT = process.env.PORT || 7777;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+
+app.use(express.json());
+
+app.post('/register', async(req, res) => {
+    const { firstName, lastName, email, password, age, gender } = req.body;
+    try {
+        const newUser = new User({ firstName, lastName, email, password, age, gender });
+        await newUser.save();
+        res.status(201).json(newUser);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+})
+
+connectDB()
+  .then(() => {
+    console.log('MongoDB connected successfully');
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('MongoDB connection failed:', error);
+    process.exit(1);
+  });
