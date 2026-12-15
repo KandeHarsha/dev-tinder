@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const validator = require('validator');
 const { Schema } = mongoose;
 
 const userSchema = new Schema({
@@ -13,7 +14,12 @@ const userSchema = new Schema({
     required: true,
     unique: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    validate(value) {
+      if (!validator.isEmail(value)) {
+        throw new Error('Invalid email');
+      }
+    }
   },
   password: {
     type: String,
@@ -29,7 +35,11 @@ const userSchema = new Schema({
       }
     } // By default validate works on insert and not on update operations
 }, 
-  photoUrl: {type: String, default: 'https://37assets.37signals.com/svn/1065-IMG_2529.jpg'},
+  photoUrl: {type: String, default: 'https://37assets.37signals.com/svn/1065-IMG_2529.jpg', validate(value) {
+      if (!validator.isURL(value)) {
+        throw new Error('Invalid URL' + value);
+      }
+    }},
   bio: {type: String, default: 'Hey there!, I am using Dev Tinder!'},
   interests: {
     type: [String],
