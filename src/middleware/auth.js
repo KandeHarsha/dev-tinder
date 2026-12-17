@@ -1,3 +1,5 @@
+const jwt = require('jsonwebtoken');
+
 const adminAuth = (req, res, next) => {
   // Check if the user is an admin
   const isAuthenticated = req.headers['x-authenticated'] === 'true';
@@ -12,12 +14,17 @@ const adminAuth = (req, res, next) => {
 };
 
 const userAuth = (req, res, next) => {
-  // Check if the user is authenticated
-  const isAuthenticated = req.headers['x-authenticated'] === 'true';
-  if (!isAuthenticated) {
-    return res.status(401).send({ message: 'Unauthorized' });
+  try {
+    const token = req.cookies.token;
+    if (!token) {
+      return res.status(401).send({ message: 'Unauthorized' });
+    }
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = decoded.id;
+    next();
+  } catch (error) {
+    res.status(401).send("Error: " + error.message);
   }
-  next();
 };
 
 module.exports = { adminAuth, userAuth };

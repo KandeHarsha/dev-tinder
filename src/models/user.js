@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const validator = require('validator');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 const { Schema } = mongoose;
 
 const userSchema = new Schema({
@@ -53,6 +55,17 @@ const userSchema = new Schema({
     }
 }
 }, { timestamps: true });
+
+userSchema.methods.generateAuthToken = async function() {
+  const user = this;
+  const token = await jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  return token;
+};
+
+userSchema.methods.validatePassword = async function(password) {
+  const user = this;
+  return await bcrypt.compare(password, user.password);
+}
 
 const User = mongoose.model('User', userSchema);
 module.exports = User;
