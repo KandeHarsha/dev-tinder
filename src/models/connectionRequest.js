@@ -6,11 +6,10 @@ const connectionRequestSchema = new mongoose.Schema({
     status: { type: String, enum: ['interested', 'ignored', 'accepted', 'rejected'], required: true }
 }, { timestamps: true });
 
-connectionRequestSchema.pre('save', function(next) {
+connectionRequestSchema.pre('save', function() {
     if (this.fromUserId.equals(this.toUserId)) {
-        return next(new Error("You can't send a connection request to yourself"));
+        throw new Error("You can't send a connection request to yourself");
     }
-    next();
 });
 
 connectionRequestSchema.index({ fromUserId: 1, toUserId: 1 }, { unique: true });

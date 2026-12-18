@@ -4,10 +4,14 @@ const requestRouter = express.Router();
 const ConnectionRequest = require('../models/connectionRequest');
 const User = require('../models/user');
 
-requestRouter.get('/send/:status/:toUserId',userAuth, async (req, res) => {
+requestRouter.post('/send/:status/:toUserId',userAuth, async (req, res) => {
     try {
         const fromUserId = req.userId;
         const { status, toUserId } = req.params;
+
+        if(!['interested', 'ignored'].includes(status)) {
+            return res.status(400).json({ error: 'Invalid status' });
+        }
 
         const toUser = await User.findOne({ _id: toUserId });
         if (!toUser) {
@@ -28,6 +32,28 @@ requestRouter.get('/send/:status/:toUserId',userAuth, async (req, res) => {
         const newRequest = new ConnectionRequest({ fromUserId, toUserId, status });
         await newRequest.save();
         res.status(200).json({ message: `Request from ${fromUserId} to ${toUserId} with status ${status} received` });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+requestRouter.post('/respond/:status/:requestId', userAuth, async (req, res) => {
+    try {
+        const loggedInUserId = req.userId;
+        const { status, requestId } = req.params;
+
+        if(!['accepted', 'rejected'].includes(status)) {
+            return res.status(400).json({ error: 'Invalid status' });
+        }
+
+        const connectionRequest = await ConnectionRequest.findOne({ _id: requestId, toUserId: loggedInUserId, status: "interested" });
+        if (!connectionRequest) {
+            return res.status(404).json({ error: 'Connection request not found or already responded' });
+        }
+
+        connectionRequest.status = status;
+        await connectionRequest.save();
+        res.status(200).json({ message: `Request ${requestId} has been ${status}` });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
