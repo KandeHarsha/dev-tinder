@@ -5,6 +5,7 @@ var cookieParser = require('cookie-parser')
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
 const requestRouter = require('./routes/request');
+const userRouter = require('./routes/user');
 
 const app = express();
 const PORT = process.env.PORT || 7777;
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.use('/', authRouter);
 app.use('/profile', profileRouter);
 app.use('/request', requestRouter);
+app.use('/user', userRouter);
 
 connectDB()
   .then(() => {
