@@ -12,7 +12,7 @@ userRouter.get('/requests', userAuth, async (req, res) => {
             toUserId: req.userId, 
             status: 'interested' 
         }).populate('fromUserId', ["firstName", "lastName", "skills", "bio"]);
-        res.status(200).json(connectionRequests);
+        res.status(200).json({message: 'Connection requests fetched successfully', data: connectionRequests});
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -35,7 +35,7 @@ userRouter.get('/connections', userAuth, async (req, res) => {
                 return cr.fromUserId;
             }
         });
-        res.status(200).json(connections);
+        res.status(200).json({message: 'Connections fetched successfully', data: connections});
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -63,7 +63,7 @@ userRouter.get('/feed', userAuth, async (req, res) => {
                 {_id: { $ne: req.userId }}
             ]
         }).select(USER_SAFE_DATA).limit(limit).skip(skip);
-        res.status(200).json({data: feedUsers});
+        res.status(200).json({message: 'Feed fetched successfully', data: feedUsers});
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

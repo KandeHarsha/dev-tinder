@@ -31,7 +31,7 @@ requestRouter.post('/send/:status/:toUserId',userAuth, async (req, res) => {
         // Here you can implement the logic to handle the request based on the status and toUserId
         const newRequest = new ConnectionRequest({ fromUserId, toUserId, status });
         await newRequest.save();
-        res.status(200).json({ message: `Request from ${fromUserId} to ${toUserId} with status ${status} received` });
+        res.status(200).json({ message: `Request from ${fromUserId} to ${toUserId} with status ${status} received`, data: newRequest });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -53,7 +53,7 @@ requestRouter.post('/respond/:status/:requestId', userAuth, async (req, res) => 
 
         connectionRequest.status = status;
         await connectionRequest.save();
-        res.status(200).json({ message: `Request ${requestId} has been ${status}` });
+        res.status(200).json({ message: `Request ${requestId} has been ${status}`, data: connectionRequest, status });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

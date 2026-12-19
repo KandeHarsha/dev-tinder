@@ -17,7 +17,7 @@ authRouter.post('/register', async(req, res) => {
         // Create a new user instance with the validated data
         const newUser = new User({ firstName, lastName, email, password: hashedPassword, age, gender, photoUrl, bio, interests });
         await newUser.save();
-        res.status(201).json(newUser);
+        res.json({ message: "User Added successfully!", data: newUser });
     } catch (error) {
         res.status(500).send("ERROR" +  error.message );
     }
@@ -40,7 +40,7 @@ authRouter.post('/login', async(req, res) => {
         // Set the JWT token as an HTTP-only cookie
         res.cookie('token', token, { httpOnly: true });
 
-        res.status(200).json({ message: 'Login successful' });
+        res.status(200).json({ message: 'Login successful', user });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
